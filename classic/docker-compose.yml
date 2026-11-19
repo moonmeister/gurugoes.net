@@ -28,6 +28,7 @@ services:
     volumes:
       - wp:/var/www/html
       - ./theme/guru-goes:/var/www/html/wp-content/themes/guru-goes
+      - ./theme/guru-goes-block:/var/www/html/wp-content/themes/guru-goes-block
       - ./scripts:/scripts:ro
 
   wpcli:
@@ -43,6 +44,7 @@ services:
     volumes:
       - wp:/var/www/html
       - ./theme/guru-goes:/var/www/html/wp-content/themes/guru-goes
+      - ./theme/guru-goes-block:/var/www/html/wp-content/themes/guru-goes-block
       - ./scripts:/scripts:ro
 
 volumes:
