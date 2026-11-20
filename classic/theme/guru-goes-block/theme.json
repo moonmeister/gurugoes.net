@@ -415,6 +415,25 @@
 						}
 					}
 				}
+			},
+			"core/search": {
+				"border": {
+					"radius": "9999px"
+				},
+				"typography": {
+					"fontSize": "var:preset|font-size|base"
+				},
+				"elements": {
+					"button": {
+						"color": {
+							"background": "var:preset|color|pill",
+							"text": "var:preset|color|primary"
+						},
+						"border": {
+							"radius": "9999px"
+						}
+					}
+				}
 			}
 		}
 	},
