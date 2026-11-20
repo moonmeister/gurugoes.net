@@ -13,5 +13,6 @@ wp rewrite structure '/%category%/%postname%/' --hard
 wp theme activate guru-goes
 wp post delete 1 2 --force 2>/dev/null || true
 wp eval-file /scripts/import.php "${1:-https://cms.gurugoes.net}"
+wp eval-file /scripts/navigation.php
 wp rewrite flush --hard
 echo "Done → http://localhost:8888  (admin / admin at /wp-admin)"
