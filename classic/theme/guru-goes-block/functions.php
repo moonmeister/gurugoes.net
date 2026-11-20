@@ -12,7 +12,6 @@ add_action('after_setup_theme', function () {
 });
 
 add_action('wp_enqueue_scripts', function () {
-	wp_enqueue_style('guru-inter', 'https://rsms.me/inter/inter.css', [], null);
 	$css = get_theme_file_path('assets/main.css');
 	wp_enqueue_style('guru-main', get_theme_file_uri('assets/main.css'), [], file_exists($css) ? filemtime($css) : null);
 	wp_enqueue_script('guru-nav', get_theme_file_uri('assets/nav.js'), [], '1.0', ['strategy' => 'defer', 'in_footer' => true]);
@@ -22,10 +21,24 @@ add_action('wp_head', function () {
 	echo '<link rel="icon" type="image/svg+xml" href="' . esc_url(get_theme_file_uri('assets/favicon.svg')) . '">' . "\n";
 });
 
+/**
+ * Reading time, computed the way the Astro site did: the `reading-time` package
+ * ran on the rendered HTML, so markup counts as words. Matches live numbers.
+ */
 function guru_reading_time_text(int $post_id = 0): string {
-	$words = str_word_count(wp_strip_all_tags(get_post_field('post_content', $post_id ?: get_the_ID())));
-	return max(1, (int) ceil($words / 200)) . ' min read';
+	$post_id = $post_id ?: get_the_ID();
+	static $cache = [];
+	if (!isset($cache[$post_id])) {
+		$html   = apply_filters('the_content', get_post_field('post_content', $post_id));
+		$tokens = count(preg_split('/\s+/', trim($html), -1, PREG_SPLIT_NO_EMPTY));
+		$cache[$post_id] = max(1, (int) ceil($tokens / 200)) . ' min read';
+	}
+	return $cache[$post_id];
 }
+
+// Excerpts end in " [...]" like the WPGraphQL excerpts on the Astro site.
+// The post-excerpt block appends its own bare ellipsis, so rewrite its output.
+add_filter('render_block_core/post-excerpt', fn($html) => preg_replace('/\s*(?:&hellip;|…)(\s*<\/p>)/u', ' [&hellip;]$1', $html, 1));
 
 add_action('init', function () {
 	// Category navigation (+ mobile menu), prefixed with "All".
@@ -60,14 +73,14 @@ add_action('init', function () {
 			['X', '@moon_meister', 'https://twitter.com/moon_meister', '<path d="M18.9 1.2h3.7l-8 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9zm-1.3 19.5h2L6.5 3.2H4.3z"/>'],
 			['Bluesky', '@moonmeister.net', 'https://bsky.app/profile/moonmeister.net', '<path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z"/>'],
 		];
-		$out = '<div class="flex justify-center space-x-6">';
+		$out = '<div class="flex justify-center space-x-6 md:order-2">';
 		foreach ($socials as [$n, $h, $u, $p]) {
-			$out .= sprintf('<a href="%s" title="%s" rel="noopener"><span class="sr-only">%s</span><svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">%s</svg></a>', esc_url($u), esc_attr("$n - $h"), esc_html($n), $p);
+			$out .= sprintf('<a class="button" href="%s" title="%s" rel="noopener"><span class="sr-only">%s</span><svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">%s</svg></a>', esc_url($u), esc_attr("$n - $h"), esc_html($n), $p);
 		}
 		return $out . '</div>';
 	}]);
 
 	// Reading time + current year.
 	register_block_type('guru/reading-time', ['render_callback' => fn() => '<span>' . esc_html(guru_reading_time_text()) . '</span>']);
-	register_block_type('guru/year', ['render_callback' => fn() => '<p class="mt-8 text-center text-base text-gray-500 md:mt-0">&copy;' . esc_html(date('Y')) . ' Alex Moon. All rights reserved.</p>']);
+	register_block_type('guru/year', ['render_callback' => fn() => '<div class="mt-8 md:order-1 md:mt-0"><p class="text-center text-base text-gray-500">&copy;' . esc_html(date('Y')) . ' Alex Moon. All rights reserved.</p></div>']);
 });

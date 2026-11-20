@@ -1,25 +1,32 @@
-<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
-<!-- wp:group {"tagName":"main","className":"mx-auto mt-16 max-w-7xl px-4 pb-16 sm:mt-24 sm:pb-24"} -->
-<main class="wp-block-group mx-auto mt-16 max-w-7xl px-4 pb-16 sm:mt-24 sm:pb-24">
+<!-- wp:group {"className":"relative overflow-hidden bg-green-100 pb-16 sm:pb-24"} -->
+<div class="wp-block-group relative overflow-hidden bg-green-100 pb-16 sm:pb-24"><!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:group {"tagName":"main","className":"mx-auto mt-4 max-w-7xl px-4 sm:mt-12"} -->
+<main class="wp-block-group mx-auto mt-4 max-w-7xl px-4 sm:mt-12">
 <!-- wp:group {"className":"relative overflow-hidden rounded-3xl bg-white"} -->
-<div class="wp-block-group relative overflow-hidden rounded-3xl bg-white"><!-- wp:cover {"useFeaturedImage":true,"dimRatio":20,"minHeight":24,"minHeightUnit":"rem","isDark":true,"layout":{"type":"constrained"}} -->
-<div class="wp-block-cover is-dark" style="min-height:24rem"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-20 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:post-title {"textAlign":"center","level":1,"className":"rounded-lg bg-green-700/50 p-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl"} /--></div></div>
+<div class="wp-block-group relative overflow-hidden rounded-3xl bg-white"><!-- wp:group {"tagName":"article","className":"relative"} -->
+<article class="wp-block-group relative"><!-- wp:group {"tagName":"header","className":"mx-auto w-full text-lg"} -->
+<header class="wp-block-group mx-auto w-full text-lg"><!-- wp:cover {"useFeaturedImage":true,"dimRatio":0,"minHeight":24,"minHeightUnit":"rem","isDark":false,"className":"max-h-96 p-0","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover is-light max-h-96 p-0" style="min-height:24rem"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:post-title {"level":1,"textAlign":"center","className":"mx-auto mt-2 w-fit rounded-lg bg-green-700/50 p-2 text-3xl leading-8 font-extrabold tracking-tight text-white sm:text-4xl"} /--></div></div>
 <!-- /wp:cover -->
-<!-- wp:group {"className":"flex justify-center space-x-2 text-sm leading-8 text-gray-500","layout":{"type":"flex","justifyContent":"center"}} -->
-<div class="wp-block-group flex justify-center space-x-2 text-sm leading-8 text-gray-500"><!-- wp:post-date /--><!-- wp:paragraph --><p>·</p><!-- /wp:paragraph --><!-- wp:guru/reading-time /--></div>
+<!-- wp:group {"className":"flex justify-center space-x-1 text-center text-sm leading-8 text-gray-500"} -->
+<div class="wp-block-group flex justify-center space-x-1 text-center text-sm leading-8 text-gray-500"><!-- wp:post-date /--><!-- wp:paragraph --><p aria-hidden="true">·</p><!-- /wp:paragraph --><!-- wp:guru/reading-time /--></div>
+<!-- /wp:group --></header>
 <!-- /wp:group -->
-<!-- wp:post-content {"className":"wp-blocks prose-lg prose-green mx-auto my-16 max-w-prose px-4 text-gray-500","layout":{"type":"constrained"}} /-->
-<!-- wp:group {"className":"bg-green-900/10 p-8 text-green-800"} -->
-<div class="wp-block-group bg-green-900/10 p-8 text-green-800"><!-- wp:comments -->
-<div class="wp-block-comments"><!-- wp:heading {"level":2} --><h2 class="wp-block-heading">Comments</h2><!-- /wp:heading -->
-<!-- wp:comments-title {"showPostTitle":false,"showCommentsCount":false} /-->
+<!-- wp:group {"className":"my-16 px-4 sm:px-6 lg:px-8"} -->
+<div class="wp-block-group my-16 px-4 sm:px-6 lg:px-8"><!-- wp:post-content {"layout":{"type":"default"},"className":"wp-blocks prose-lg prose-green mx-auto mt-6 max-w-prose text-gray-500"} /--></div>
+<!-- /wp:group --></article>
+<!-- /wp:group -->
+<!-- wp:group {"tagName":"section","className":"bg-green-900/10 p-8 text-green-800"} -->
+<section class="wp-block-group bg-green-900/10 p-8 text-green-800"><!-- wp:comments -->
+<div class="wp-block-comments"><!-- wp:heading {"level":2,"className":"py-4 text-lg font-bold"} --><h2 class="wp-block-heading py-4 text-lg font-bold">Comments</h2><!-- /wp:heading -->
 <!-- wp:comment-template -->
 <!-- wp:comment-author-name /--><!-- wp:comment-date /--><!-- wp:comment-content /--><!-- wp:comment-reply-link /-->
 <!-- /wp:comment-template -->
 <!-- wp:post-comments-form /--></div>
-<!-- /wp:comments --></div>
+<!-- /wp:comments --></section>
 <!-- /wp:group --></div>
 <!-- /wp:group -->
 </main>
+<!-- /wp:group --></div>
 <!-- /wp:group -->
 <!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
