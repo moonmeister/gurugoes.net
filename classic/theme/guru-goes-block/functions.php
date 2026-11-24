@@ -88,59 +88,38 @@ function guru_goes_404_terms(): string {
 }
 
 /**
- * Post IDs ranked by how well they match the 404 words: a match on every word
- * ranks first, then each word found in the title counts 2 and in the excerpt
- * or content counts 1. Posts that match fewer than half the words are dropped,
- * so one common word doesn't produce a suggestion. Misspelled words simply
- * match nothing.
- *
- * @return int[]
+ * Minimum Smart Search relevance score for a 404 suggestion. Scores are raw
+ * (unbounded). Kept low on purpose: better to suggest a loose match than
+ * nothing. It only drops the weakest hits (under 1), and still lets a single
+ * misspelled word through (e.g. "salidaa" scores about 1.5).
  */
-function guru_goes_404_matches(int $limit = 3): array {
+const GURU_GOES_404_MIN_SCORE = 1.0;
+
+/**
+ * The suggestions are a search for the 404 words. Smart Search runs it and
+ * ranks the results; hits below the minimum score are dropped (see below).
+ */
+function guru_goes_404_query_vars(array $query): array {
 	$terms = guru_goes_404_terms();
 	if ('' === $terms) {
-		return [];
+		$query['post__in'] = [0];
+		return $query;
 	}
-	$words = explode(' ', $terms);
-	$base  = [
-		'post_type'           => 'post',
-		'post_status'         => 'publish',
-		'fields'              => 'ids',
-		'posts_per_page'      => 20,
-		'no_found_rows'       => true,
-		'ignore_sticky_posts' => true,
-	];
-
-	$scores  = [];
-	$matched = [];
-	foreach (get_posts($base + ['s' => $terms]) as $id) {
-		$scores[$id] = 100;
-	}
-	foreach ($words as $word) {
-		$in_title = get_posts($base + ['s' => $word, 'search_columns' => ['post_title']]);
-		foreach (get_posts($base + ['s' => $word]) as $id) {
-			$scores[$id]          = ($scores[$id] ?? 0) + (in_array($id, $in_title, true) ? 2 : 1);
-			$matched[$id][$word] = true;
-		}
-	}
-
-	$needed = (int) ceil(count($words) / 2);
-	$scores = array_filter(
-		$scores,
-		fn($score, $id) => $score >= 100 || count($matched[$id] ?? []) >= $needed,
-		ARRAY_FILTER_USE_BOTH
-	);
-	arsort($scores);
-	return array_slice(array_map('intval', array_keys($scores)), 0, $limit);
-}
-
-function guru_goes_404_query_vars(array $query): array {
-	$ids = guru_goes_404_matches((int) ($query['posts_per_page'] ?? 3));
-	unset($query['s']);
-	$query['post__in'] = $ids ?: [0];
-	$query['orderby']  = 'post__in';
+	$query['s']                   = $terms;
+	$query['orderby']             = 'relevance'; // So each hit's sort value is its score.
+	$query['guru_goes_min_score'] = GURU_GOES_404_MIN_SCORE;
+	$query['ignore_sticky_posts'] = true;
 	return $query;
 }
+
+// Drop Smart Search hits below the minimum score on queries that ask for one.
+add_filter('wpe_smartsearch/search_hits', function ($hits, $query_vars) {
+	$min = $query_vars['guru_goes_min_score'] ?? null;
+	if (null === $min || !is_array($hits)) {
+		return $hits;
+	}
+	return array_values(array_filter($hits, fn($hit) => (float) ($hit['sort'][0] ?? 0) >= $min));
+}, 10, 2);
 
 // Swap the query only while the variation renders.
 add_filter('pre_render_block', function ($pre, array $block) {
