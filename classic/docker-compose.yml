@@ -1,0 +1,50 @@
+# Local dev environment for the traditional (non-headless) Guru Goes theme.
+#   docker compose up -d && ./scripts/setup.sh
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+      MYSQL_ROOT_PASSWORD: root
+    volumes: [db:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.4-apache
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8888:80"]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DEBUG: "1"
+    volumes:
+      - wp:/var/www/html
+      - ./theme/guru-goes-block:/var/www/html/wp-content/themes/guru-goes-block
+      - ./scripts:/scripts:ro
+
+  wpcli:
+    image: wordpress:cli-php8.4
+    user: "33:33"
+    profiles: [tools]
+    depends_on: [wordpress]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+      - ./theme/guru-goes-block:/var/www/html/wp-content/themes/guru-goes-block
+      - ./scripts:/scripts:ro
+
+volumes:
+  db:
+  wp:
