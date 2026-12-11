@@ -2,4 +2,4 @@
 
 My outdoor travel site, a WordPress block theme.
 
-The theme lives in `classic/theme/guru-goes-block`. See [classic/README.md](classic/README.md) for local dev.
+The theme lives in `wordpress/theme/guru-goes-block`. See [wordpress/README.md](wordpress/README.md) for local dev.

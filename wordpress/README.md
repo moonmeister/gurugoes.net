@@ -1,4 +1,4 @@
-# Traditional WordPress build
+# Local WordPress dev and theme
 
 `theme/guru-goes-block` is a block theme for GuruGoes with no build step.
 Design tokens (colors, type scale, spacing, shadows) live in `theme.json`, so
